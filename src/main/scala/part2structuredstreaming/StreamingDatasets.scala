@@ -74,6 +74,18 @@ object StreamingDatasets {
       .awaitTermination()
   }
 
+  def exCount() = {
+    val carsDS = readCars()
+
+    carsDS.select(count(lit(1)))
+      .writeStream
+      .format("console")
+      .outputMode("complete")
+      .start()
+      .awaitTermination()
+  }
+
+
   def ex3() = {
     val carsDS = readCars()
 
