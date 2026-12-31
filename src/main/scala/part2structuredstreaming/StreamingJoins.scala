@@ -34,7 +34,10 @@ object StreamingJoins {
       .option("port", 12345)
       .load() // a DF with a single column "value" of type String
       .select(from_json(col("value"), bandsSchema).as("band"))
-      .selectExpr("band.id as id", "band.name as name", "band.hometown as hometown", "band.year as year")
+      .select(
+        col("band").getField("id").as("id"), col("band").getField("name").as("name"),
+        col("band").getField("hometown").as("hometown"), col("band").getField("year").as("year")
+      )
 
     // join happens PER BATCH
     val streamedBandsGuitaristsDF = streamedBandsDF.join(guitarPlayers, guitarPlayers.col("band") === streamedBandsDF.col("id"), "inner")
