@@ -11,6 +11,8 @@ object EventTimeWindows {
     .master("local[2]")
     .getOrCreate()
 
+  spark.sparkContext.setLogLevel("WARN")
+
   val onlinePurchaseSchema = StructType(Array(
     StructField("id", StringType),
     StructField("time", TimestampType),
