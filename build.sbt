@@ -2,23 +2,19 @@ name := "spark-streaming"
 
 version := "0.1"
 
-scalaVersion := "2.12.10"
+scalaVersion := "2.13.17"
 
-val sparkVersion = "3.0.0"
-val postgresVersion = "42.2.2"
-val cassandraConnectorVersion = "3.0.0-alpha2" // preview version at the moment of writing (July 7, 2020)
-val akkaVersion = "2.5.24"
-val akkaHttpVersion = "10.1.7"
+val sparkVersion = "3.5.10"
+val postgresVersion = "42.7.4"
+val cassandraConnectorVersion = "3.5.1" // matches Spark 3.5.x
+val akkaVersion = "2.5.32" // last 2.5.x; still bundles the Aeron transport that IntegratingAkka's Artery config uses
+val akkaHttpVersion = "10.1.15" // last 10.1.x; works with Akka 2.5, has Scala 2.13 builds
 val twitter4jVersion = "4.0.7"
-val kafkaVersion = "2.4.0"
-val log4jVersion = "2.4.1"
+val kafkaVersion = "3.4.1" // same kafka-clients version Spark 3.5 brings in
+val log4jVersion = "2.20.0" // same as Spark 3.5
 val nlpLibVersion = "3.5.1"
 
-resolvers ++= Seq(
-  "bintray-spark-packages" at "https://dl.bintray.com/spark-packages/maven",
-  "Typesafe Simple Repository" at "https://repo.typesafe.com/typesafe/simple/maven-releases",
-  "MavenRepository" at "https://mvnrepository.com"
-)
+// all dependencies are on Maven Central (Bintray was shut down in 2021)
 
 /*
   Beware that if you're working on this repository from a work computer,
@@ -32,7 +28,7 @@ libraryDependencies ++= Seq(
   "org.apache.spark" %% "spark-streaming" % sparkVersion,
   
   // streaming-kafka
-  "org.apache.spark" % "spark-sql-kafka-0-10_2.12" % sparkVersion,
+  "org.apache.spark" %% "spark-sql-kafka-0-10" % sparkVersion,
 
   // low-level integrations
   "org.apache.spark" %% "spark-streaming-kafka-0-10" % sparkVersion,
@@ -61,4 +57,12 @@ libraryDependencies ++= Seq(
   // kafka
   "org.apache.kafka" %% "kafka" % kafkaVersion,
   "org.apache.kafka" % "kafka-streams" % kafkaVersion
+)
+
+// Spark 3.5 and Kafka pull in newer Scala modules than Akka 2.5 / ssl-config were built against.
+// scala-java8-compat 1.0.x is binary compatible with 0.9.x; ssl-config only uses parser-combinators
+// when parsing TLS settings, which these examples never do (plain HTTP and Artery without TLS).
+ThisBuild / libraryDependencySchemes ++= Seq(
+  "org.scala-lang.modules" %% "scala-java8-compat" % VersionScheme.Always,
+  "org.scala-lang.modules" %% "scala-parser-combinators" % VersionScheme.Always
 )

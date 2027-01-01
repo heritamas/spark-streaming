@@ -1,7 +1,6 @@
 package part7science
 
 import java.util.Properties
-
 import akka.actor.ActorSystem
 import akka.http.scaladsl.Http
 import akka.http.scaladsl.model.{ContentTypes, HttpEntity, StatusCodes}
@@ -11,6 +10,7 @@ import org.apache.kafka.clients.producer.{KafkaProducer, ProducerConfig, Produce
 import org.apache.kafka.common.serialization.{LongSerializer, StringSerializer}
 
 import scala.io.Source
+import scala.util.Using
 
 
 object ScienceServer {
@@ -36,7 +36,7 @@ object ScienceServer {
         complete(
           HttpEntity(
             ContentTypes.`text/html(UTF-8)`,
-            Source.fromFile("src/main/html/whackamole.html").getLines().mkString("")
+            Using.resource(Source.fromFile("src/main/html/whackamole.html"))(_.getLines().mkString(""))
           )
         )
       }
