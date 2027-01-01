@@ -16,6 +16,8 @@ object Watermarks {
     .master("local[2]")
     .getOrCreate()
 
+  spark.sparkContext.setLogLevel("WARN")
+
   // 3000,blue
 
   import spark.implicits._
